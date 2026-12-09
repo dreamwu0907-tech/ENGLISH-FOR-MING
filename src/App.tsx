@@ -3,16 +3,18 @@ import {ArrowLeft,BookOpen,CheckCircle2,ChevronRight,Clock3,GraduationCap,Home,R
 import {courseStages,courseUnitCount,publishedUnitCount} from './data/courseV3Roadmap'
 import {lessons as juniorLessons,getLesson as getJuniorLesson} from './data/courseV3Lessons'
 import {highSchoolLessons} from './data/courseV3HighSchoolLessons'
+import {intermediateLessons} from './data/courseV3IntermediateLessons'
 import {questionBank as juniorQuestionBank,type Question} from './data/courseV3Questions'
 import {highSchoolQuestions} from './data/courseV3HighSchoolQuestions'
+import {intermediateQuestions} from './data/courseV3IntermediateQuestions'
 import {dueConceptEntries, normalizeConceptState, recordConceptAnswer} from './learning/smartLearning'
 
 type ConceptState=ReturnType<typeof normalizeConceptState>
 type Store={completedUnits:number[];concepts:Record<string,ConceptState>;answered:number;correct:number;studySeconds:number;attempts:number;wrong:number}
 type Page='home'|'lesson'|'quiz'|'result'|'progress'
 type Result={question:Question;answer:string;correct:boolean}
-const lessons=[...juniorLessons,...highSchoolLessons]
-const questionBank=[...juniorQuestionBank,...highSchoolQuestions]
+const lessons=[...juniorLessons,...highSchoolLessons,...intermediateLessons]
+const questionBank=[...juniorQuestionBank,...highSchoolQuestions,...intermediateQuestions]
 const questionsForUnit=(id:number)=>questionBank.filter(q=>q.unitId===id)
 const questionsForConcept=(id:string)=>questionBank.filter(q=>q.conceptId===id)
 const STORAGE_KEY='english-for-ming-v3'
@@ -46,7 +48,7 @@ export default function App(){
  const totalQuestions=questionBank.length
  const bankPercent=Math.round(publishedUnitCount/courseUnitCount*100)
  const highSchoolDone=courseStages[1].units.filter(u=>store.completedUnits.includes(u.id)).length
- const nextStagePrompt=highSchoolDone>=9
+ const nextStagePrompt=false
  const stageProgress=(id:number)=>{const s=courseStages[id-1];const done=s.units.filter(u=>store.completedUnits.includes(u.id)).length;return {done,total:s.units.length}}
  const beginUnit=(id:number)=>{
   setActiveUnit(id);setSessionKind('unit')
@@ -107,7 +109,7 @@ export default function App(){
    {pending>0&&<section className="chapter-card"><div className="row"><div><h2>錯題觀念複習</h2><p className="chapter-hint">目前有 {pending} 個觀念已到複習時間。</p></div><RotateCcw color="#2676a8"/></div><button className="primary wide" onClick={beginReview}>開始錯題複習 <ChevronRight size={17}/></button></section>}
    <div className="row"><h2>完整課程地圖</h2><span className="pill">6 階段 · 72 單元</span></div>
    {courseStages.map(stage=>{const p=stageProgress(stage.id);return <section className="chapter-list" key={stage.id}><div className="chapter-heading"><div><small>LEVEL {stage.id} · {stage.range}</small><h1>{stage.title}</h1><p>{stage.goal}</p></div><div className="chapter-count">{p.done}/{p.total}</div></div><div className="goal-progress"><i style={{width:(p.done/p.total*100)+'%'}}/></div><div className="unit-list">{stage.units.map(u=><button key={u.id} className={'unit-row '+(u.available?'':'locked')} disabled={!u.available} onClick={()=>beginUnit(u.id)}><span className="unit-number">{String(u.id).padStart(2,'0')}</span><span className="unit-name">{u.title}<small>{u.available?'約 15–20 分鐘 · 單字、文法、選擇與填空':'題庫編寫中'}</small></span>{store.completedUnits.includes(u.id)?<CheckCircle2 className="green" size={18}/>:u.available?<ChevronRight size={18}/>:<span className="pill muted">未上架</span>}</button>)}</div></section>})}
-   <aside>目前可練習：國中基礎與高中基礎共 24 個單元、{totalQuestions} 題。其餘 48 個單元已列入課程路線圖，題庫會分批完成。學習紀錄只保存在目前瀏覽器。</aside>
+   <aside>目前可練習：國中基礎、高中基礎與中級英文共 36 個單元、{totalQuestions} 題。其餘 36 個單元已列入課程路線圖，題庫會分批完成。學習紀錄只保存在目前瀏覽器。</aside>
   </div>}
   {page==='lesson'&&unit&&<div className="stack">
    <button className="link" onClick={goHome}><ArrowLeft size={15}/> 返回課程地圖</button>
